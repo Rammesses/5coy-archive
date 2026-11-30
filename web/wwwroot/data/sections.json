@@ -82,12 +82,6 @@
         "Title": "Videos",
         "Glyph": "oi-video",
         "NavigateUrl": "/videos"
-    },
-    {
-        "Reference": "photos",
-        "Title": "Photos",
-        "Glyph": "oi-camera-slr",
-        "NavigateUrl": "/photos"
     }
 ]
 

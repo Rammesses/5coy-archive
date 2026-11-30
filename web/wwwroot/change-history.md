@@ -13,6 +13,9 @@ Add ` .whats-new` inside the braces for an important day: the home page shows th
 of those, with their first paragraph. Newest entry goes at the top.
 -->
 
+<!-- Photo gallery entry, held back while the /photos pages are switched off. Put it back (drop this
+     comment wrapper) when the gallery goes live, re-dating it to that day.
+
 ## 30 November 2026 - Photo gallery {#2026-11-30-photo-gallery .whats-new}
 
 A new [Photos](/photos) page, with photos from the missions and from everything around the game:
@@ -23,6 +26,8 @@ the full-size original can be downloaded.
 - Photos are in two albums, in-character and out-of-character, and the in-character album is
   grouped by mission in date order.
 - On a photo's page, the arrow keys step through the rest of its album.
+
+-->
 
 ## 25 November 2026 - Videos, Personnel Jackets and Other Publications {#2026-11-25-videos-personnel-publications .whats-new}
 
