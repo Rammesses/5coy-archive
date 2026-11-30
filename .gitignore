@@ -472,3 +472,14 @@ web.test/obj/
 .transcribe/*
 !.transcribe/lexicon.txt
 !.transcribe/verification-log.md
+
+
+# Written by `make run-local` (local or live media URL)
+web/wwwroot/appsettings.Development.json
+
+# Old photo ingest folder (photos now go in ../5coy-media/Photos/ingest): delete the folder, then this entry
+.photos-incoming/
+
+# Claude / Kiro workspaces
+.workspace/
+.transcribe/

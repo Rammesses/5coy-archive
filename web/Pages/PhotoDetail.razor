@@ -1,0 +1,198 @@
+@page "/photo/{AlbumRef}/{PhotoRef}"
+
+@using Models
+@using Services
+@using Extensions
+@using Microsoft.Extensions.Configuration
+@using Microsoft.AspNetCore.Components.Web
+
+@inject IPhotoService photoService
+@inject IArticlesService articlesService
+@inject IMissionsService missionsService
+@inject IConfiguration configuration
+@inject NavigationManager navigation
+
+<web.Shared.PageTitle Title="@(photo?.DisplayTitle ?? PhotoRef)" />
+
+<h1><span class="sectionIcon oi oi-camera-slr" aria-hidden="true"></span>@(photo?.DisplayTitle ?? PhotoRef)</h1>
+<h5 class="page-nav">
+    <span class="page-breadcrumbs">
+        <a href="/photos"><span class="oi oi-chevron-left"></span>&nbsp;Photos</a>
+        @if (album != null)
+        {
+            <text> &middot; </text><a href="@album.Url">@album.Title</a>
+        }
+    </span>
+    @if (mission != null)
+    {
+        <span class="page-mission"><a href="/mission/@mission.Reference">@mission.LinkText</a></span>
+    }
+</h5>
+
+@if (!loaded)
+{
+    <div class="loading">Loading...</div>
+}
+else if (photo == null)
+{
+    <p>There's no photo called '@PhotoRef' in the '@AlbumRef' album.</p>
+}
+else
+{
+    @* Focusable so the left/right arrow keys step through the album. *@
+    <div class="photo-viewer" tabindex="0" @ref="viewer" @onkeydown="OnKeyDown">
+        <figure class="photo-figure">
+            <img src="@MediaUrls.Resolve(configuration, photo.WebPath)" alt="@photo.AltText"
+                 width="@(photo.Width > 0 ? photo.Width : (int?)null)" height="@(photo.Height > 0 ? photo.Height : (int?)null)" />
+            @if (!string.IsNullOrEmpty(photo.Caption))
+            {
+                <figcaption class="photo-caption">@photo.Caption</figcaption>
+            }
+        </figure>
+
+        <p class="photo-credit">
+            @if (photo.Photographer != null)
+            {
+                <text>Photo: </text>
+                @if (photo.Photographer.ShowProfileLink)
+                {
+                    <a href="@photo.Photographer.ProfileUrl" target="_blank" rel="noopener">@photo.Photographer.Name</a>
+                }
+                else
+                {
+                    @photo.Photographer.Name
+                }
+            }
+            @if (!string.IsNullOrEmpty(photo.Source))
+            {
+                <text> &middot; @photo.Source</text>
+            }
+            @if (!string.IsNullOrEmpty(photo.Taken))
+            {
+                <text> &middot; taken @photo.Taken</text>
+            }
+            @if (!string.IsNullOrEmpty(photo.OriginalPath))
+            {
+                <text> &middot; </text>
+                <a class="photo-download" href="@MediaUrls.Resolve(configuration, photo.OriginalPath)" target="new" title="Download the original">
+                    <span class="oi oi-cloud-download small-icon" aria-hidden="true"></span>&nbsp;Original
+                </a>
+            }
+        </p>
+
+        @if (previous != null || next != null)
+        {
+            <nav class="photo-nav" aria-label="@album.Title">
+                @if (previous != null)
+                {
+                    <a class="photo-previous" href="@previous.Url"><span class="oi oi-chevron-left" aria-hidden="true"></span>&nbsp;@previous.DisplayTitle</a>
+                }
+                @if (next != null)
+                {
+                    <a class="photo-next" href="@next.Url">@next.DisplayTitle&nbsp;<span class="oi oi-chevron-right" aria-hidden="true"></span></a>
+                }
+            </nav>
+        }
+    </div>
+
+    @if (relatedArticles.Any() || relatedMissions.Any())
+    {
+        <div class="related-articles">
+        <hr />
+        <h5>Related:</h5>
+        <web.Controls.RelatedBreadcrumbList Articles=@relatedArticles Missions=@relatedMissions />
+        </div>
+    }
+}
+
+@code {
+
+    [Parameter]
+    public string AlbumRef { get; set; }
+
+    [Parameter]
+    public string PhotoRef { get; set; }
+
+    private PhotoAlbum album;
+    private Photo photo;
+    private Mission mission;
+    private Photo previous;
+    private Photo next;
+    private Article[] relatedArticles = Array.Empty<Article>();
+    private Mission[] relatedMissions = Array.Empty<Mission>();
+    private ElementReference viewer;
+    private bool loaded;
+    private bool focusViewer;
+    private string loadedKey;
+
+    // OnParametersSet, not OnInitialized: previous/next reuse this component instance.
+    protected override async Task OnParametersSetAsync()
+    {
+        var key = $"{AlbumRef}/{PhotoRef}";
+        if (key == loadedKey)
+            return;
+
+        var requestedKey = loadedKey = key;
+        loaded = false;
+
+        var a = await photoService.GetAlbum(AlbumRef);
+        var p = a?.Photos.FirstOrDefault(x => x.Reference == PhotoRef);
+        Mission m = null;
+        Photo prev = null, nxt = null;
+        var articles = new List<Article>();
+        var missions = Array.Empty<Mission>();
+
+        if (p != null)
+        {
+            var allMissions = await missionsService.GetAllMissions();
+            if (!string.IsNullOrEmpty(p.MissionRef))
+                m = allMissions.FirstOrDefault(x => x.Reference == p.MissionRef);
+
+            var ordered = PhotoGrouping.InDisplayOrder(a.Photos, allMissions);
+            var i = Array.FindIndex(ordered, x => x.Reference == p.Reference);
+            prev = i > 0 ? ordered[i - 1] : null;
+            nxt = i >= 0 && i < ordered.Length - 1 ? ordered[i + 1] : null;
+
+            foreach (var r in p.Related ?? Array.Empty<string>())
+            {
+                var art = await articlesService.GetItem(Section<Article>.AllItemsRef, r);
+                if (art != null)
+                    articles.Add(art);
+            }
+
+            missions = (await missionsService.GetRelatedMissions(p.Reference, p.Related))
+                .Where(x => x.Reference != p.MissionRef)
+                .ToArray();
+        }
+
+        if (requestedKey != $"{AlbumRef}/{PhotoRef}")
+            return;
+
+        album = a;
+        photo = p;
+        mission = m;
+        previous = prev;
+        next = nxt;
+        relatedArticles = articles.ToArray();
+        relatedMissions = missions;
+        loaded = true;
+        focusViewer = p != null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusViewer)
+        {
+            focusViewer = false;
+            try { await viewer.FocusAsync(preventScroll: true); } catch (Exception) { /* not rendered yet */ }
+        }
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "ArrowLeft" && previous != null)
+            navigation.NavigateTo(previous.Url);
+        else if (e.Key == "ArrowRight" && next != null)
+            navigation.NavigateTo(next.Url);
+    }
+}

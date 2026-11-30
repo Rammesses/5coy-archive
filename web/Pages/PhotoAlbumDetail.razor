@@ -1,0 +1,83 @@
+@page "/photos/{AlbumRef}"
+
+@using Models
+@using Services
+
+@inject IPhotoService photoService
+@inject IMissionsService missionsService
+
+<web.Shared.PageTitle Title="@(album?.Title ?? AlbumRef)" />
+
+<h1><span class="sectionIcon oi oi-camera-slr" aria-hidden="true"></span>@(album?.Title ?? AlbumRef)</h1>
+<h5 class="page-nav">
+    <span class="page-breadcrumbs">
+        <a href="/photos"><span class="oi oi-chevron-left"></span>&nbsp;Photos</a>
+    </span>
+</h5>
+
+@if (!loaded)
+{
+    <div class="loading">Loading...</div>
+}
+else if (album == null)
+{
+    <p>There's no photo album called '@AlbumRef' in the archive.</p>
+}
+else if (groups.Length == 0)
+{
+    <p class="photo-album-empty">No photos yet.</p>
+}
+else
+{
+    @if (!string.IsNullOrEmpty(album.Description))
+    {
+        <p class="photo-album-description">@album.Description</p>
+    }
+    @foreach (var photoGroup in groups)
+    {
+        <section class="photo-group">
+            <h4>
+                @if (photoGroup.Mission != null)
+                {
+                    <a href="/mission/@photoGroup.Mission.Reference">@photoGroup.Title</a>
+                }
+                else
+                {
+                    @photoGroup.Title
+                }
+            </h4>
+            <web.Controls.PhotoGrid Photos="@photoGroup.Photos" />
+        </section>
+    }
+}
+
+@code {
+    [Parameter]
+    public string AlbumRef { get; set; }
+
+    private PhotoAlbum album;
+    private PhotoGroup[] groups = Array.Empty<PhotoGroup>();
+    private bool loaded;
+    private string loadedRef;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (AlbumRef == loadedRef)
+            return;
+
+        var requestedRef = loadedRef = AlbumRef;
+        loaded = false;
+
+        var a = await photoService.GetAlbum(requestedRef);
+        var g = a == null
+            ? Array.Empty<PhotoGroup>()
+            : PhotoGrouping.ByMission(a.Photos, await missionsService.GetAllMissions());
+
+        if (requestedRef != AlbumRef)
+            return;
+
+        album = a;
+        groups = g;
+        loaded = true;
+    }
+}

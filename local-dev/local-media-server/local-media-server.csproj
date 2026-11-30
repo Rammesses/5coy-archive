@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Local development only: serves the ../5coy-media mirror of the S3 bucket at /media/*.
+       Deliberately not in 5coy-archive.sln, so the deploy workflows never build or publish it. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>LocalMediaServer</RootNamespace>
+    <!-- Distro (source-built) .NET SDKs such as /usr/share/dotnet 10.0.1xx can ship without the
+         "prune package data" for Microsoft.AspNetCore.App, which fails restore with NETSDK1226.
+         This project has no PackageReferences, so there's nothing to prune anyway. -->
+    <AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
+  </PropertyGroup>
+
+</Project>

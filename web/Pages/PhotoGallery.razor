@@ -1,0 +1,51 @@
+@page "/photos"
+
+@using Models
+@using Services
+
+@inject IPhotoService photoService
+
+<web.Shared.PageTitle Title="Photos" />
+
+<h1><span class="sectionIcon oi oi-camera-slr" aria-hidden="true"></span>Photos</h1>
+<div>
+    <web.Controls.MarkdownView ContentUrl="/content/photos.md"/>
+</div>
+
+@if (albums == null)
+{
+    <div class="loading">Loading...</div>
+}
+else
+{
+    @foreach (var album in albums)
+    {
+        <section class="photo-album">
+            <h3><a href="@album.Url">@album.Title</a></h3>
+            @if (!string.IsNullOrEmpty(album.Description))
+            {
+                <p class="photo-album-description">@album.Description</p>
+            }
+            @if (album.Photos.Length == 0)
+            {
+                <p class="photo-album-empty">No photos yet.</p>
+            }
+            else
+            {
+                <web.Controls.PhotoGrid Photos="@(album.Photos.Take(PreviewCount).ToArray())" />
+                <p class="photo-album-more"><a href="@album.Url">View all @album.Photos.Length @(album.Photos.Length == 1 ? "photo" : "photos")</a></p>
+            }
+        </section>
+    }
+}
+
+@code {
+    public const int PreviewCount = 8;
+
+    private PhotoAlbum[] albums;
+
+    protected override async Task OnInitializedAsync()
+    {
+        albums = await photoService.GetAlbums();
+    }
+}

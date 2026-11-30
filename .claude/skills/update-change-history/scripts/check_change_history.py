@@ -17,7 +17,7 @@ from pathlib import Path
 
 HEADING = re.compile(r"^## (?P<text>.+?)\s*\{(?P<attrs>[^}]*)\}\s*$")
 LINK = re.compile(r"\]\((?P<url>/[^)\s]*)\)")
-PAGES = {"/", "/missions", "/videos", "/sections", "/timeline", "/change-history"}
+PAGES = {"/", "/missions", "/videos", "/photos", "/sections", "/timeline", "/change-history"}
 MIN_HIGHLIGHTS = 3
 
 
@@ -74,6 +74,12 @@ def main(root):
     for g in json.loads((root / "data" / "videos.json").read_text()):
         vs = ref(g, "Videos") or (json.loads((root / ref(g, "Data").lstrip("/")).read_text()) if ref(g, "Data") else [])
         videos |= {ref(v) for v in vs}
+    albums, photos = set(), set()
+    photos_json = root / "data" / "photos.json"
+    for a in (json.loads(photos_json.read_text()) if photos_json.exists() else []):
+        albums.add(ref(a))
+        ps = ref(a, "Photos") or (json.loads((root / ref(a, "Data").lstrip("/")).read_text()) if ref(a, "Data") else [])
+        photos |= {(ref(a), ref(p)) for p in ps}
 
     in_comment = False
     for i, line in enumerate(lines):
@@ -144,6 +150,8 @@ def main(root):
                   or (parts[0] == "section" and len(parts) == 2 and parts[1] in sections)
                   or (parts[0] == "mission" and len(parts) == 2 and parts[1] in missions)
                   or (parts[0] == "video" and len(parts) == 2 and parts[1] in videos)
+                  or (parts[0] == "photos" and len(parts) == 2 and parts[1] in albums)
+                  or (parts[0] == "photo" and len(parts) == 3 and (parts[1], parts[2]) in photos)
                   or (parts[0] == "article" and len(parts) == 3 and parts[1] in sections and parts[2] in articles)
                   or (parts[0] in ("content", "images") and (root / url.lstrip("/")).exists()))
             if not ok:
