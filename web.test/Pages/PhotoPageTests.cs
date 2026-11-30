@@ -40,7 +40,7 @@ public class PhotoGalleryTests : ComponentTestBase
             var first = cut.FindAll("section.photo-album")[0];
             first.QuerySelectorAll("li.photo-card").Should().HaveCount(PhotoGallery.PreviewCount);
             first.QuerySelector("li.photo-card img").GetAttribute("src")
-                .Should().Be("https://media.example/media/photos/in-character/thumb/p1.jpg");
+                .Should().Be("https://media.example/media/Photos/in-character/thumb/p1.jpg");
             first.QuerySelector("p.photo-album-more").TextContent.Should().Contain("View all 10 photos");
             cut.FindAll("section.photo-album")[1].QuerySelector("p.photo-album-empty").Should().NotBeNull();
         });
@@ -102,13 +102,13 @@ public class PhotoDetailTests : ComponentTestBase
         cut.WaitForAssertion(() =>
         {
             var img = cut.Find("figure.photo-figure img");
-            img.GetAttribute("src").Should().Be("/media/photos/in-character/web/b.jpg");
+            img.GetAttribute("src").Should().Be("/media/Photos/in-character/web/b.jpg");
             img.GetAttribute("width").Should().Be("1600");
             cut.Find("figcaption.photo-caption").TextContent.Should().Be("Sgt Turner on watch");
             var credit = cut.Find("p.photo-credit");
             credit.QuerySelector("a").GetAttribute("href").Should().Be("https://www.facebook.com/someone");
             credit.TextContent.Should().Contain("Facebook group").And.Contain("taken 1994-06");
-            cut.Find("a.photo-download").GetAttribute("href").Should().Be("/media/photos/in-character/original/b.jpg");
+            cut.Find("a.photo-download").GetAttribute("href").Should().Be("/media/Photos/in-character/original/b.jpg");
             cut.Find(".page-mission a").GetAttribute("href").Should().Be("/mission/m");
             cut.Find("a.photo-previous").GetAttribute("href").Should().Be("/photo/in-character/a");
             cut.Find("a.photo-next").GetAttribute("href").Should().Be("/photo/in-character/c");

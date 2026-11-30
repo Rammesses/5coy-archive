@@ -18,6 +18,6 @@ Local development:
 
 * `make run-local` runs the site with hot reload and serves media (PDFs, photos) from the local
   mirror of the media bucket in `../5coy-media`, using the small server in `local-dev/local-media-server`
-  on http://localhost:8090. Photos built by `make photos` (in `.photos-build`) are served too, ahead of the mirror.
+  on http://localhost:8090, including photos in `../5coy-media/Photos` added by `make photos`.
 * `make run-local MEDIA=live` uses the live media server instead (the old behaviour).
 * `MEDIA_ROOT=<path>` and `MEDIA_PORT=<port>` override the mirror location and port.

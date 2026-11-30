@@ -9,8 +9,8 @@ which is where the live site's Cloudflare worker serves it from, so PDFs and pho
 uses the live media server, as before.
 
 - `MediaRoot` (default `../5coy-media`): served at `/media`.
-- `PhotosRoot` (optional, `make` passes `.photos-build`): served at `/media/photos` ahead of
-  `MediaRoot`, so photos built by `make photos` can be checked before they're uploaded.
+- Photos are in `Photos/` in the mirror, where `make photos` writes them, so they show locally
+  before they're uploaded.
 - `+` in a request path is read as a space, matching the S3-style `PdfUrl`s in the data.
 
 It isn't in `5coy-archive.sln`, so the deploy workflows never build or publish it.

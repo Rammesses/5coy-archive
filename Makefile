@@ -9,7 +9,7 @@ WEB_TEST_PROJECT := web.test/web.test.csproj
 
 .DEFAULT_GOAL := help
 
-.PHONY: help clean build test run-local media-local photos photos-upload
+.PHONY: help clean build test run-local media-local photos photos-upload photos-upload-dry-run
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -53,7 +53,7 @@ else ifeq ($(MEDIA),local)
 	$(DOTNET) build $(MEDIA_SERVER)/local-media-server.csproj -c $(CONFIGURATION) -nologo -v q
 	@# Run the built dll directly (not `dotnet run`) so there's one process to stop when the site stops.
 	@$(DOTNET) $(MEDIA_SERVER)/bin/$(CONFIGURATION)/net10.0/local-media-server.dll \
-	    --urls=http://localhost:$(MEDIA_PORT) --MediaRoot="$(abspath $(MEDIA_ROOT))" --PhotosRoot="$(abspath $(PHOTOS_BUILD))" & \
+	    --urls=http://localhost:$(MEDIA_PORT) --MediaRoot="$(abspath $(MEDIA_ROOT))" & \
 	  media_pid=$$!; \
 	  trap 'kill $$media_pid 2>/dev/null' EXIT INT TERM; \
 	  $(DOTNET) watch run --project $(WEB_PROJECT) --launch-profile web
@@ -63,17 +63,26 @@ endif
 
 media-local: ## Run just the local media server on :$(MEDIA_PORT)
 	$(DOTNET) run --project $(MEDIA_SERVER)/local-media-server.csproj --no-launch-profile -- \
-	    --urls=http://localhost:$(MEDIA_PORT) --MediaRoot="$(abspath $(MEDIA_ROOT))" --PhotosRoot="$(abspath $(PHOTOS_BUILD))"
+	    --urls=http://localhost:$(MEDIA_PORT) --MediaRoot="$(abspath $(MEDIA_ROOT))"
 
 # ---- photos -------------------------------------------------------------------------------
+# New photos go in $(PHOTOS_INGEST)/<album>/<photographer-ref>/. `make photos` writes their
+# renditions to $(PHOTOS_DIR)/<album>/{original,web,thumb}/ (the local mirror of media/Photos in the
+# bucket), adds catalog entries, and empties the ingest folder of everything it processed.
 
-PHOTOS_SRC   ?= .photos-incoming
-PHOTOS_BUILD ?= .photos-build
-PHOTOS_ARGS  ?=
-MEDIA_S3_URI ?= s3://5coy-cmc/media/photos
+PHOTOS_DIR    ?= $(MEDIA_ROOT)/Photos
+PHOTOS_INGEST ?= $(PHOTOS_DIR)/ingest
+PHOTOS_ARGS   ?=
+MEDIA_S3_URI  ?= s3://5coy-cmc/media/Photos
 
-photos: ## Build photo renditions from $(PHOTOS_SRC) and add catalog stubs (PHOTOS_ARGS="--photographer REF --source ...")
-	python3 .claude/skills/add-photos/scripts/prepare_photos.py $(PHOTOS_SRC) web/wwwroot --out $(PHOTOS_BUILD) $(PHOTOS_ARGS)
+photos: ## Ingest new photos from $(PHOTOS_INGEST) into $(PHOTOS_DIR) (PHOTOS_ARGS='--source ... --taken ...')
+	@mkdir -p "$(PHOTOS_INGEST)"
+	python3 .claude/skills/add-photos/scripts/prepare_photos.py --ingest "$(PHOTOS_INGEST)" --out "$(PHOTOS_DIR)" --wwwroot web/wwwroot $(PHOTOS_ARGS)
 
-photos-upload: ## Upload built photos to S3 ($(MEDIA_S3_URI))
-	aws s3 sync $(PHOTOS_BUILD) $(MEDIA_S3_URI) --cache-control "public, max-age=31536000"
+DRY_RUN       ?=
+
+photos-upload: ## Upload $(PHOTOS_DIR) to $(MEDIA_S3_URI), not the ingest folder (DRY_RUN=1 to list what would be uploaded)
+	aws s3 sync "$(PHOTOS_DIR)" $(MEDIA_S3_URI) --exclude "ingest/*" --cache-control "public, max-age=31536000"$(if $(DRY_RUN), --dryrun)
+
+photos-upload-dry-run: ## Show what `make photos-upload` would upload, without uploading
+	@$(MAKE) --no-print-directory photos-upload DRY_RUN=1

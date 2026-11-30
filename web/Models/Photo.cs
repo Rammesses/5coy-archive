@@ -8,7 +8,7 @@ namespace Models;
 /// <summary>
 /// An album in <c>data/photos.json</c> (in-character or out-of-character). Like a video group, it
 /// either inlines its <see cref="Photos"/> or points at a <see cref="Data"/> file holding a <c>Photo[]</c>.
-/// The album's Reference is also its folder under <c>/media/photos/</c>.
+/// The album's Reference is also its folder under <c>/media/Photos/</c>.
 /// </summary>
 public class PhotoAlbum
 {
@@ -96,7 +96,7 @@ public class Photo
 
     public string Url => $"/photo/{Album?.Reference}/{Reference}";
 
-    private string Root => $"/media/photos/{Uri.EscapeDataString(Album?.Reference ?? string.Empty)}";
+    private string Root => $"/media/Photos/{Uri.EscapeDataString(Album?.Reference ?? string.Empty)}";
 
     /// <summary>Media paths, resolved against <c>Media:BaseUrl</c> like PDFs are.</summary>
     public string ThumbnailPath => $"{Root}/thumb/{Uri.EscapeDataString(File ?? string.Empty)}";

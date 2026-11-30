@@ -98,9 +98,9 @@ public class PhotoModelTests
         photo.Original = "a b.png";
 
         photo.Url.Should().Be("/photo/in-character/a b");
-        photo.ThumbnailPath.Should().Be("/media/photos/in-character/thumb/a%20b.jpg");
-        photo.WebPath.Should().Be("/media/photos/in-character/web/a%20b.jpg");
-        photo.OriginalPath.Should().Be("/media/photos/in-character/original/a%20b.png");
+        photo.ThumbnailPath.Should().Be("/media/Photos/in-character/thumb/a%20b.jpg");
+        photo.WebPath.Should().Be("/media/Photos/in-character/web/a%20b.jpg");
+        photo.OriginalPath.Should().Be("/media/Photos/in-character/original/a%20b.png");
     }
 
     [Test]

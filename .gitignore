@@ -473,13 +473,11 @@ web.test/obj/
 !.transcribe/lexicon.txt
 !.transcribe/verification-log.md
 
-# Photo renditions built by `make photos`
-.photos-build/
 
 # Written by `make run-local` (local or live media URL)
 web/wwwroot/appsettings.Development.json
 
-# Photo ingest folder: originals waiting for `make photos` (see .photos-incoming/README.txt)
+# Old photo ingest folder (photos now go in ../5coy-media/Photos/ingest): delete the folder, then this entry
 .photos-incoming/
 
 # Claude / Kiro workspaces
