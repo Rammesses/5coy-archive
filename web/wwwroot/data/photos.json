@@ -1,0 +1,14 @@
+[
+  {
+    "Reference": "in-character",
+    "Title": "In-Character",
+    "Description": "Photos taken during missions.",
+    "Data": "/data/photos/in-character.json"
+  },
+  {
+    "Reference": "out-of-character",
+    "Title": "Out of Character",
+    "Description": "Set-up, socials, reunions and everything else around the game.",
+    "Data": "/data/photos/out-of-character.json"
+  }
+]

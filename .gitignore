@@ -472,3 +472,16 @@ web.test/obj/
 .transcribe/*
 !.transcribe/lexicon.txt
 !.transcribe/verification-log.md
+
+# Photo renditions built by `make photos`
+.photos-build/
+
+# Written by `make run-local` (local or live media URL)
+web/wwwroot/appsettings.Development.json
+
+# Photo ingest folder: originals waiting for `make photos` (see .photos-incoming/README.txt)
+.photos-incoming/
+
+# Claude / Kiro workspaces
+.workspace/
+.transcribe/

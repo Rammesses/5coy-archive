@@ -145,7 +145,7 @@ used_content.update(m["ContentUrl"] for m in missions if m.get("ContentUrl"))
 for f in sorted(glob.glob("content/**/*.md", recursive=True)):
     u = "/" + f
     if u in used_content or u in section_content or "template" in f: continue
-    if u in ("/content/missions.md", "/content/videos.md"): continue  # Missions.razor / Videos.razor headers
+    if u in ("/content/missions.md", "/content/videos.md", "/content/photos.md"): continue  # Missions/Videos/PhotoGallery.razor headers
     size = os.path.getsize(f)
     report("WARN" if size == 0 else "ERROR", f"unreferenced content {u}" + (" (empty file)" if size == 0 else ""))
 

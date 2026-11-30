@@ -27,6 +27,7 @@ public abstract class ComponentTestBase
     protected Mock<IMissionsService> Missions { get; private set; }
     protected Mock<IArticlesService> Articles { get; private set; }
     protected Mock<IVideoService> Videos { get; private set; }
+    protected Mock<IPhotoService> Photos { get; private set; }
     protected Mock<IChangeHistoryService> ChangeHistory { get; private set; }
     internal StubHttpHandler Http { get; private set; }
 
@@ -58,6 +59,12 @@ public abstract class ComponentTestBase
         Videos.Setup(v => v.GetAllVideos()).ReturnsAsync(Array.Empty<Video>());
         Videos.Setup(v => v.GetSeries(It.IsAny<Video>())).ReturnsAsync(Array.Empty<Video>());
 
+        Photos = new Mock<IPhotoService>();
+        Photos.Setup(p => p.GetAlbums()).ReturnsAsync(Array.Empty<PhotoAlbum>());
+        Photos.Setup(p => p.GetAllPhotos()).ReturnsAsync(Array.Empty<Photo>());
+        Photos.Setup(p => p.GetItemsByMissionRef(It.IsAny<string>())).ReturnsAsync(Array.Empty<Photo>());
+        Photos.Setup(p => p.GetRelatedPhotos(It.IsAny<string>())).ReturnsAsync(Array.Empty<Photo>());
+
         ChangeHistory = new Mock<IChangeHistoryService>();
         ChangeHistory.Setup(c => c.GetEntries()).ReturnsAsync(Array.Empty<ChangeHistoryEntry>());
         ChangeHistory.Setup(c => c.GetHighlights(It.IsAny<int>())).ReturnsAsync(Array.Empty<ChangeHistoryEntry>());
@@ -67,6 +74,7 @@ public abstract class ComponentTestBase
         Ctx.Services.AddSingleton(Missions.Object);
         Ctx.Services.AddSingleton(Articles.Object);
         Ctx.Services.AddSingleton(Videos.Object);
+        Ctx.Services.AddSingleton(Photos.Object);
         Ctx.Services.AddSingleton(ChangeHistory.Object);
         Ctx.Services.AddSingleton(Mock.Of<IMarkdownService>());
         Ctx.Services.AddSingleton(Http.CreateClient());

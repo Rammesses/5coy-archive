@@ -31,6 +31,46 @@ internal static class TestData
         return new VideoService(http.CreateClient(), NullLogger<VideoService>.Instance);
     }
 
+    public static PhotoService PhotoService(PhotoAlbum[] albums, Photographer[] photographers = null, StubHttpHandler http = null)
+    {
+        http ??= new StubHttpHandler();
+        http.ServeJson("data/photos.json", albums);
+        http.ServeJson("data/photos/photographers.json", photographers ?? new[] { Photographer("p") });
+        return new PhotoService(http.CreateClient(), NullLogger<PhotoService>.Instance);
+    }
+
+    public static Photographer Photographer(string reference, string permissionGranted = "2026-11-29") => new()
+    {
+        Reference = reference,
+        Name = $"Person {reference}",
+        PermissionGranted = permissionGranted,
+    };
+
+    public static Photo Photo(string reference, string missionRef = null, string photographerRef = "p", params string[] related) => new()
+    {
+        Reference = reference,
+        Title = $"Photo {reference}",
+        File = $"{reference}.jpg",
+        Original = $"{reference}.jpg",
+        Width = 1600,
+        Height = 1200,
+        PhotographerRef = photographerRef,
+        MissionRef = missionRef,
+        Related = related,
+    };
+
+    /// <summary>An album whose photos are wired up as PhotoService would leave them (Album and Photographer set).</summary>
+    public static PhotoAlbum Album(string reference, params Photo[] photos)
+    {
+        var album = new PhotoAlbum { Reference = reference, Title = $"Album {reference}", Photos = photos };
+        foreach (var photo in photos)
+        {
+            photo.Album = album;
+            photo.Photographer ??= Photographer(photo.PhotographerRef ?? "p");
+        }
+        return album;
+    }
+
     public static Video Video(string reference, string series = null, string missionRef = null, params string[] related) => new()
     {
         Reference = reference,

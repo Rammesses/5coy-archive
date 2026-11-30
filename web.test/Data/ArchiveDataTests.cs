@@ -85,6 +85,49 @@ public class ArchiveDataTests
         => Read<Video[]>($"data/videos/{file}").Should().NotBeNull();
 
     [Test]
+    public void Photos_json_has_no_unknown_properties()
+        => Read<PhotoAlbum[]>("data/photos.json").Should().NotBeEmpty();
+
+    [Test]
+    public void Photographers_json_has_no_unknown_properties()
+        => Read<Photographer[]>("data/photos/photographers.json").Should().NotBeNull();
+
+    private static IEnumerable<string> PhotoDataFiles()
+        => Directory.EnumerateFiles(Path.Combine(FindWwwRoot(), "data", "photos"), "*.json")
+                    .Select(Path.GetFileName)
+                    .Where(f => f != "photographers.json")
+                    .Order();
+
+    [TestCaseSource(nameof(PhotoDataFiles))]
+    public void Photo_data_file_has_no_unknown_properties(string file)
+        => Read<Photo[]>($"data/photos/{file}").Should().NotBeNull();
+
+    [Test]
+    public void Every_catalogued_photo_has_a_unique_reference_a_known_photographer_and_resolving_links()
+    {
+        // Read the raw catalog, not the service: the service hides photos that would fail here.
+        var photographers = Read<Photographer[]>("data/photos/photographers.json").Select(p => p.Reference).ToHashSet();
+        var known = allMissions.Select(m => m.Reference).Concat(allArticles.Select(a => a.Reference)).ToHashSet();
+        var missionRefs = allMissions.Select(m => m.Reference).ToHashSet();
+
+        var problems = Read<PhotoAlbum[]>("data/photos.json").SelectMany(album =>
+        {
+            var photos = (album.Photos ?? Array.Empty<Photo>())
+                .Concat(album.Data == null ? Array.Empty<Photo>() : Read<Photo[]>(album.Data.TrimStart('/')))
+                .ToArray();
+            string Id(Photo p) => $"{album.Reference}/{p.Reference}";
+
+            return photos.GroupBy(p => p.Reference).Where(g => g.Count() > 1).Select(g => $"{album.Reference}: duplicate {g.Key}")
+                .Concat(photos.Where(p => string.IsNullOrEmpty(p.File)).Select(p => $"{Id(p)}: no File"))
+                .Concat(photos.Where(p => !photographers.Contains(p.PhotographerRef ?? string.Empty)).Select(p => $"{Id(p)}: PhotographerRef {p.PhotographerRef}"))
+                .Concat(photos.Where(p => !string.IsNullOrEmpty(p.MissionRef) && !missionRefs.Contains(p.MissionRef)).Select(p => $"{Id(p)}: MissionRef {p.MissionRef}"))
+                .Concat(photos.SelectMany(p => (p.Related ?? Array.Empty<string>()).Where(r => !known.Contains(r)).Select(r => $"{Id(p)}: Related {r}")));
+        });
+
+        string.Join(Environment.NewLine, problems).Should().BeEmpty();
+    }
+
+    [Test]
     public async Task Every_video_has_a_unique_reference_a_YouTube_id_and_resolving_links()
     {
         var videos = await new VideoService(

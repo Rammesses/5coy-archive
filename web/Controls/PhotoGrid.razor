@@ -1,0 +1,21 @@
+@using Microsoft.Extensions.Configuration
+@using Extensions
+
+@inject IConfiguration configuration
+
+@* A grid of photo thumbnails, each linking to the photo's own page. *@
+<ul class="photo-grid">
+@foreach (var photo in Photos ?? Array.Empty<Models.Photo>())
+{
+    <li class="photo-card">
+        <a href="@photo.Url" class="photo-thumbnail" title="@photo.DisplayTitle">
+            <img src="@MediaUrls.Resolve(configuration, photo.ThumbnailPath)" alt="@photo.AltText" loading="lazy" />
+        </a>
+    </li>
+}
+</ul>
+
+@code {
+    [Parameter]
+    public Models.Photo[] Photos { get; set; }
+}

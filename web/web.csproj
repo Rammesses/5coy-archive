@@ -7,7 +7,10 @@
   <ItemGroup>
     <PackageReference Include="blazor.bootstrap" Version="3.5.0" />
     <PackageReference Include="Blazor.Extensions.Logging" Version="2.0.4" />
-    <PackageReference Include="HtmlSanitizer" Version="9.0.967" />
+    <!-- 11.0.26 needs AngleSharp >= 1.10. Don't go past it until bunit (web.test) is built against the
+         AngleSharp the newer HtmlSanitizer needs: 11.0.74 needs 1.11, and bunit 2.15.2 breaks on it
+         (TypeLoadException: add_BeforeToggle). AngleSharp < 1.5.0 has GHSA-pgww-w46g-26qg. -->
+    <PackageReference Include="HtmlSanitizer" Version="11.0.26" />
     <PackageReference Include="Markdig" Version="1.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.8" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.8" PrivateAssets="all" />
